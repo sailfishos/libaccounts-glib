@@ -7,7 +7,7 @@ URL: https://github.com/sailfishos/libaccounts-glib
 Source0: %{name}-%{version}.tar.gz
 Patch1: 0001-Support-moving-of-database-from-XDG_CONFIG_HOME-to-X.patch
 Patch2: 0002-Own-a-bus-name-on-the-dbus-session-bus.patch
-Patch3: 0003-Update-both-flag-and-key-values-if-key-values-exist.patch
+Patch3: 0003-Emit-all-account-updates-if-not-tracking-a-specific-.patch
 
 BuildRequires:  pkgconfig(check) >= 0.9.4
 BuildRequires:  pkgconfig(dbus-1)

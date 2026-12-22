@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Pekka Vuorela <pekka.vuorela@jolla.com>
+Date: Thu, 27 Aug 2026 13:09:19 +0300
+Subject: [PATCH] Emit all account updates if not tracking a specific service
+
+Libaccounts has been tricky when wanting to follow changes beyond
+some specific service. It should be quite a basic thing to just
+track everything.
+
+Hence made ag-manager to just signal all the changes when constructed
+without a specific service.
+
+It is a behavior change so was considering opting in with some
+property, but didn't end up doing that. If someone creates
+an instance without a specific service and starts tracking
+these signals, there is some expectation for them to trigger.
+Maybe even the way done here now. Also signals triggering too
+often should be less bad than too rare.
+
+Still a bit puzzled how the signaling was the way it was and
+was it really intentionally done so.
+---
+ libaccounts-glib/ag-manager.c | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/libaccounts-glib/ag-manager.c b/libaccounts-glib/ag-manager.c
+index 2757474..377ff53 100644
+--- a/libaccounts-glib/ag-manager.c
++++ b/libaccounts-glib/ag-manager.c
+@@ -580,10 +580,11 @@ ag_manager_must_emit_updated (AgManager *manager, AgAccountChanges *changes)
+         return FALSE;
+ 
+     /* The update-event is emitted whenever any value has been changed on
+-     * particular service of account.
++     * particular service of account, or for any change if not tracking
++     * a specific service
+      */
+     return (priv->service_type != NULL) ?
+-        _ag_account_changes_have_service_type (changes, priv->service_type) : FALSE;
++        _ag_account_changes_have_service_type (changes, priv->service_type) : TRUE;
+ }
+ 
+ static gboolean
+@@ -595,7 +596,7 @@ ag_manager_must_emit_enabled (AgManager *manager, AgAccountChanges *changes)
+      * any service or account. This has some possibility for optimization.
+      */
+     return (priv->service_type != NULL) ?
+-        _ag_account_changes_have_enabled (changes) : FALSE;
++        _ag_account_changes_have_enabled (changes) : TRUE;
+ }
+ 
+ static void
+@@ -1918,7 +1919,8 @@ ag_manager_class_init (AgManagerClass *klass)
+      * @manager: the #AgManager.
+      * @account_id: the #AgAccountId of the account that has been update.
+      *
+-     * Emitted when particular service of an account has been updated.
++     * Emitted when particular service of an account has been updated,
++     * or on any change if the service is not specified.
+      * This signal is redundant with #AgAccount::deleted, but it is convenient
+      * to provide full change notification with #AgManager.
+      */
